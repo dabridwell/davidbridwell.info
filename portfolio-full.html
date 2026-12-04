@@ -102,8 +102,10 @@
     }
 
     /* ── PORTFOLIO CONTENT ── */
-    #portfolio-content { display: none; }
-    #portfolio-content.visible { display: flex; flex-direction: column; min-height: 100vh; }
+    #portfolio-content,
+    #portfolio-content-new { display: none; }
+    #portfolio-content.visible,
+    #portfolio-content-new.visible { display: flex; flex-direction: column; min-height: 100vh; }
 
     /* ── HEADER BAR ── */
     .pf-header {
@@ -200,6 +202,7 @@
       <a href="index.html" class="pf-logo">David Bridwell <span>Ph.D.</span></a>
       <nav class="pf-nav">
         <a href="portfolio.html">Portfolio</a>
+        <a href="https://docs.google.com/presentation/d/1Jls21okqmulJAYPqAh4R8jUuJLaBkpSd/edit?usp=sharing" target="_blank" rel="noopener">Slide Deck</a>
         <a href="contact.html">Contact</a>
       </nav>
     </header>
@@ -221,22 +224,54 @@
 
   </div>
 
+  <!-- NEW PORTFOLIO CONTENT (Bridwell01) -->
+  <div id="portfolio-content-new">
+
+    <header class="pf-header">
+      <a href="index.html" class="pf-logo">David Bridwell <span>Ph.D.</span></a>
+      <nav class="pf-nav">
+        <a href="portfolio.html">Portfolio</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </header>
+
+    <div class="pf-embed-wrap">
+      <div class="pf-embed-inner">
+        <div class="pf-aspect">
+          <iframe
+            src="https://docs.google.com/presentation/d/e/2PACX-1vQSpw3WAHysyn1cdpaMxmOZKxmgUnmfjammWMcGfP-lAEOZ8QJ8QiwnEAJ6m-dNZw/pubembed?start=false&loop=false&delayms=3000"
+            allowfullscreen
+            mozallowfullscreen="true"
+            webkitallowfullscreen="true"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+
+    <footer class="pf-footer">David Bridwell Ph.D. &mdash; Confidential Portfolio</footer>
+
+  </div>
+
   <script>
     (function () {
-      const HASH = '585fe9c8029a2ca597b85c4b32443cc2edbd27f94d0f8f94a0ceeb549d5c1dcb';
+      const HASH_MAIN   = '585fe9c8029a2ca597b85c4b32443cc2edbd27f94d0f8f94a0ceeb549d5c1dcb'; // Bridwell001
+      const HASH_NEW    = '6ef6894751f902feaaccf5b3b52089ab78b39adafa4b78cd083cb5b3294986e1'; // Bridwell01
       const SESSION_KEY = 'pf_auth';
-      const gate = document.getElementById('pw-gate');
-      const content = document.getElementById('portfolio-content');
-      const input = document.getElementById('pw-input');
-      const btn = document.getElementById('pw-submit');
-      const errorEl = document.getElementById('pw-error');
+      const gate       = document.getElementById('pw-gate');
+      const content    = document.getElementById('portfolio-content');
+      const contentNew = document.getElementById('portfolio-content-new');
+      const input      = document.getElementById('pw-input');
+      const btn        = document.getElementById('pw-submit');
+      const errorEl    = document.getElementById('pw-error');
 
-      function unlock() {
+      function unlock(which) {
         gate.classList.add('hidden');
-        content.classList.add('visible');
+        which.classList.add('visible');
       }
 
-      if (sessionStorage.getItem(SESSION_KEY) === '1') unlock();
+      const saved = sessionStorage.getItem(SESSION_KEY);
+      if (saved === '1') unlock(content);
+      if (saved === '2') unlock(contentNew);
 
       async function attempt() {
         const val = input.value;
@@ -244,10 +279,14 @@
         const enc = new TextEncoder();
         const buf = await crypto.subtle.digest('SHA-256', enc.encode(val));
         const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-        if (hex === HASH) {
+        if (hex === HASH_MAIN) {
           sessionStorage.setItem(SESSION_KEY, '1');
           errorEl.textContent = '';
-          unlock();
+          unlock(content);
+        } else if (hex === HASH_NEW) {
+          sessionStorage.setItem(SESSION_KEY, '2');
+          errorEl.textContent = '';
+          unlock(contentNew);
         } else {
           errorEl.textContent = 'Incorrect password. Please try again.';
           input.value = '';
